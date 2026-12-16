@@ -5,6 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { Pizza, Menu, X, ChevronDown, LogOut, LayoutDashboard } from "lucide-react";
 import { authClient } from "../lib/auth-client";
 import ThemeToggle from "./ThemeToggle";
+import ProfileAvatar from "./ProfileAvatar";
 
 export default function Navbar() {
   const router = useRouter();
@@ -66,12 +67,7 @@ export default function Navbar() {
           ) : user ? (
             <div className="relative">
               <button onClick={() => setProfileOpen(!profileOpen)} className="flex items-center gap-2 rounded-full border border-stone-200 py-1 pl-1 pr-2 transition hover:border-tomato-500 dark:border-stone-700" aria-expanded={profileOpen}>
-                {user.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={user.image} alt="" className="h-7 w-7 rounded-full object-cover" />
-                ) : (
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-tomato-600 text-xs font-bold text-white">{(user.name || user.email || "U").charAt(0).toUpperCase()}</span>
-                )}
+                <ProfileAvatar src={user.image} name={user.name} email={user.email} className="h-7 w-7 text-xs" />
                 <span className="hidden max-w-[110px] truncate text-sm font-medium lg:block">{user.name?.split(" ")[0]}</span>
                 <ChevronDown className="h-4 w-4 text-stone-400" />
               </button>

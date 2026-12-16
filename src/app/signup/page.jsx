@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Pizza, Store, User } from "lucide-react";
 import { authClient } from "../lib/auth-client";
 import ImageUpload from "../components/ImageUpload";
+import GoogleButton from "../components/GoogleButton";
 
 const inputCls =
   "w-full rounded-xl border border-stone-300 bg-transparent px-4 py-3 text-sm outline-none transition placeholder:text-stone-400 focus:border-tomato-500 focus:ring-2 focus:ring-tomato-500/20 dark:border-stone-700";
@@ -46,6 +47,12 @@ export default function SignUpPage() {
         <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-tomato-700 to-ember-500 text-white"><Pizza className="h-6 w-6" /></span>
         <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight">Create your account</h1>
         <p className="mt-1.5 text-sm text-stone-500">Order as a customer, or open a vendor account to sell pizza.</p>
+
+        <div className="mt-6">
+          <GoogleButton onError={setError} />
+        </div>
+
+        <div className="my-5 flex items-center gap-3 text-xs text-stone-400"><span className="h-px flex-1 bg-stone-200 dark:bg-stone-700" /> or with email <span className="h-px flex-1 bg-stone-200 dark:bg-stone-700" /></div>
 
         {/* Role choice — only user/vendor exist here */}
         <div className="mt-6 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Account type">
@@ -101,7 +108,7 @@ export default function SignUpPage() {
         </form>
 
         <p className="mt-4 text-center text-xs text-stone-400">
-          Google accounts are created as customers. Vendors should sign up with email so the vendor role is recorded.
+          Continue with Google creates a customer account. To sell pizza as a vendor, sign up with email and choose the Vendor option above.
         </p>
         <p className="mt-3 text-center text-sm text-stone-500">
           Already have an account?{" "}

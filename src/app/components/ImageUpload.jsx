@@ -11,6 +11,7 @@ const TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 export default function ImageUpload({ value, onChange, label = "Profile image", optional = true }) {
   const inputRef = useRef(null);
   const [busy, setBusy] = useState(false);
+  const [failedSrc, setFailedSrc] = useState(null);
 
   const handleFile = async (file) => {
     if (!file) return;
@@ -34,15 +35,27 @@ export default function ImageUpload({ value, onChange, label = "Profile image", 
       <label className="mb-2 block text-sm font-medium">{label}{optional && <span className="text-stone-400"> (optional)</span>}</label>
       <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => handleFile(e.target.files?.[0])} />
       {value ? (
-        <div className="flex items-center gap-4 rounded-xl border border-stone-200 p-3 dark:border-stone-700">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="Uploaded preview" className="h-16 w-16 rounded-lg object-cover" />
+        <div className="flex w-full min-w-0 items-center gap-4 rounded-xl border border-stone-200 p-3 dark:border-stone-700">
+          {value && failedSrc !== value ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={value}
+              alt="Uploaded preview"
+              referrerPolicy="no-referrer"
+              onError={() => setFailedSrc(value)}
+              className="h-16 w-16 shrink-0 rounded-lg object-cover"
+            />
+          ) : (
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-stone-100 text-stone-400 dark:bg-stone-800">
+              <ImagePlus className="h-6 w-6" />
+            </span>
+          )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">Image ready</p>
             <p className="truncate text-xs text-stone-400">{value}</p>
           </div>
-          <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:border-tomato-500 dark:border-stone-600">Change</button>
-          <button type="button" onClick={() => onChange("")} aria-label="Remove image" className="grid h-8 w-8 place-items-center rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10">
+          <button type="button" onClick={() => inputRef.current?.click()} className="shrink-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium hover:border-tomato-500 dark:border-stone-600">Change</button>
+          <button type="button" onClick={() => onChange("")} aria-label="Remove image" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10">
             <X className="h-4 w-4" />
           </button>
         </div>

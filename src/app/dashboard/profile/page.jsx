@@ -5,6 +5,7 @@ import { BadgeCheck, Loader2 } from "lucide-react";
 import { useDashboardUser } from "../layout";
 import { api } from "../../lib/api";
 import ImageUpload from "../../components/ImageUpload";
+import ProfileAvatar from "../../components/ProfileAvatar";
 import { fmtDate } from "../../lib/utils";
 
 const inputCls =
@@ -31,8 +32,8 @@ export default function ProfileSettingsPage() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-      <form onSubmit={save} className="rounded-3xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900 sm:p-8">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <form onSubmit={save} className="min-w-0 rounded-3xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900 sm:p-8">
         <h2 className="font-display text-xl font-bold">Profile settings</h2>
         <p className="mt-1 text-sm text-stone-500">Your name and photo appear across the marketplace and in order lists.</p>
         <div className="mt-6 space-y-4">
@@ -47,17 +48,17 @@ export default function ProfileSettingsPage() {
         </button>
       </form>
 
-      <aside className="h-fit rounded-3xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
-        <div className="flex items-center gap-4">
-          {image || me.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={image || me.image} alt="" className="h-16 w-16 rounded-full object-cover" />
-          ) : (
-            <span className="grid h-16 w-16 place-items-center rounded-full bg-tomato-600 font-display text-2xl font-extrabold text-white">{(me.name || "U").charAt(0).toUpperCase()}</span>
-          )}
+      <aside className="h-fit w-full min-w-0 max-w-full rounded-3xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+        <div className="flex min-w-0 items-center gap-4">
+          <ProfileAvatar
+            src={image || me.image}
+            name={me.name}
+            email={me.email}
+            className="h-16 w-16 font-display text-2xl font-extrabold"
+          />
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 font-bold">
-              <span className="truncate">{me.name}</span>
+              <span className="min-w-0 truncate">{me.name}</span>
               {me.role === "vendor" && me.premium && <BadgeCheck className="h-4 w-4 shrink-0 text-tomato-600 dark:text-ember-500" />}
             </p>
             <p className="truncate text-sm text-stone-500">{me.email}</p>

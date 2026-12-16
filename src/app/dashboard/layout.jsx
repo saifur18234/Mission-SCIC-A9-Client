@@ -9,6 +9,7 @@ import {
 import { authClient } from "../lib/auth-client";
 import { fetchMe } from "../lib/api";
 import ThemeToggle from "../components/ThemeToggle";
+import ProfileAvatar from "../components/ProfileAvatar";
 
 const UserCtx = createContext(null);
 export const useDashboardUser = () => useContext(UserCtx);
@@ -142,15 +143,10 @@ export default function DashboardLayout({ children }) {
         <span className="font-display text-lg font-extrabold text-stone-900 dark:text-white">Pizza<span className="text-tomato-600 dark:text-ember-500">Hub</span></span>
       </Link>
       <div className="mx-4 mb-5 flex items-center gap-3 rounded-2xl bg-stone-100 p-3 dark:bg-white/5">
-        {me.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={me.image} alt="" className="h-10 w-10 rounded-full object-cover" />
-        ) : (
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-tomato-600 font-bold text-white">{(me.name || "U").charAt(0).toUpperCase()}</span>
-        )}
+        <ProfileAvatar src={me.image} name={me.name} email={me.email} className="h-10 w-10 text-sm" />
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-stone-900 dark:text-white">
-            <span className="truncate">{me.name}</span>
+            <span className="min-w-0 truncate">{me.name}</span>
             {me.role === "vendor" && me.premium && <BadgeCheck className="h-4 w-4 shrink-0 text-tomato-600 dark:text-ember-500" />}
           </p>
           <p className="truncate text-xs text-stone-500 dark:text-stone-400">{me.email}</p>
@@ -211,13 +207,8 @@ export default function DashboardLayout({ children }) {
             </div>
             <div className="flex items-center gap-3">
               <ThemeToggle />
-              {me.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={me.image} alt="" className="h-9 w-9 rounded-full object-cover" />
-              ) : (
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-tomato-600 text-sm font-bold text-white">{(me.name || "U").charAt(0).toUpperCase()}</span>
-              )}
-              <div className="hidden leading-tight sm:block">
+              <ProfileAvatar src={me.image} name={me.name} email={me.email} className="h-9 w-9 text-sm" />
+              <div className="hidden min-w-0 leading-tight sm:block">
                 <p className="max-w-[160px] truncate text-sm font-semibold">{me.name}</p>
                 <p className="text-xs capitalize text-stone-500">{ROLE_LABEL[me.role]}{me.role === "vendor" && me.premium ? " · Premium" : ""}</p>
               </div>
