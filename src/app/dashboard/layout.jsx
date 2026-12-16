@@ -44,6 +44,15 @@ const NAV = {
 
 const ROLE_LABEL = { user: "Customer", vendor: "Vendor", admin: "Admin" };
 
+// Explicit per-role route ownership. Wrong-role visits redirect to the
+// user's own /dashboard (server APIs also enforce these boundaries).
+const ROLE_ROUTES = {
+  user: ["/dashboard", "/dashboard/orders", "/dashboard/profile"],
+  vendor: ["/dashboard", "/dashboard/products", "/dashboard/add-product", "/dashboard/incoming-orders", "/dashboard/premium", "/dashboard/profile"],
+  admin: ["/dashboard", "/dashboard/users", "/dashboard/approvals", "/dashboard/all-products", "/dashboard/admin-orders", "/dashboard/payments", "/dashboard/settings", "/dashboard/profile"],
+};
+const allowedForRole = (role, path) => (ROLE_ROUTES[role] || []).includes(path);
+
 // Reactive sidebar links: active state derives from useSearchParams(),
 // so ?role=vendor <-> ?role=user navigation updates highlight immediately.
 // Wrapped in <Suspense> by the layout (Next 16 prerender requirement).
@@ -94,6 +103,18 @@ export default function DashboardLayout({ children }) {
     return () => { alive = false; };
   }, [session]);
 
+  // No session once loading resolves → send to sign-in. (Route protection
+  // lives here, not in a proxy: the session cookie is host-only to the
+  // Express domain, so a client-domain proxy can never see it in production.)
+  useEffect(() => {
+    if (!isPending && !session?.user) router.replace("/login");
+  }, [isPending, session, router]);
+
+  // Wrong-role route → send the user to their own dashboard.
+  useEffect(() => {
+    if (me && !allowedForRole(me.role, pathname)) router.replace("/dashboard");
+  }, [me, pathname, router]);
+
   // Keep sidebar in sync after profile/premium changes
   useEffect(() => {
     const refresh = () => fetchMe().then(setMe).catch(() => {});
@@ -107,21 +128,28 @@ export default function DashboardLayout({ children }) {
     router.refresh();
   };
 
-  if (isPending || (session?.user && !meLoaded)) {
-    return (
-      <div className="flex min-h-screen">
-        <div className="hidden w-64 animate-pulse bg-stone-200 dark:bg-stone-900 lg:block" />
-        <div className="flex-1 space-y-4 p-6">
-          <div className="h-10 w-56 animate-pulse rounded bg-stone-200 dark:bg-stone-800" />
-          <div className="grid gap-4 sm:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800" />)}
-          </div>
+  const loadingScreen = (
+    <div className="flex min-h-screen">
+      <div className="hidden w-64 animate-pulse bg-stone-200 dark:bg-stone-900 lg:block" />
+      <div className="flex-1 space-y-4 p-6">
+        <div className="h-10 w-56 animate-pulse rounded bg-stone-200 dark:bg-stone-800" />
+        <div className="grid gap-4 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-28 animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800" />)}
         </div>
       </div>
-    );
+    </div>
+  );
+
+  if (isPending || (session?.user && !meLoaded)) {
+    return loadingScreen;
   }
 
-  if (!session?.user || !me) {
+  if (!session?.user) {
+    // Redirecting to /login via the effect above — render nothing meanwhile.
+    return null;
+  }
+
+  if (!me) {
     return (
       <div className="grid min-h-screen place-items-center px-4 text-center">
         <div>
@@ -131,6 +159,12 @@ export default function DashboardLayout({ children }) {
         </div>
       </div>
     );
+  }
+
+  // Role guard: never render another role's page (redirect effect above
+  // sends the user to their own dashboard).
+  if (!allowedForRole(me.role, pathname)) {
+    return loadingScreen;
   }
 
   const nav = NAV[me.role] || NAV.user;

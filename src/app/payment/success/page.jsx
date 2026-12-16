@@ -16,9 +16,18 @@ import { authClient } from "../../lib/auth-client";
 // after mount, inside the effect below — never during render.
 export default function PaymentSuccessPage() {
   const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
   const [sessionId, setSessionId] = useState("");
   const [state, setState] = useState("verifying"); // verifying | done | failed
   const [message, setMessage] = useState("Confirming your payment with Stripe…");
+
+  // Payment result pages require an authenticated session.
+  useEffect(() => {
+    if (!isPending && !session?.user) {
+      const next = encodeURIComponent(window.location.pathname + window.location.search);
+      router.replace(`/login?next=${next}`);
+    }
+  }, [isPending, session, router]);
 
   const verify = useCallback(async (sid) => {
     try {
@@ -40,6 +49,7 @@ export default function PaymentSuccessPage() {
   }, []);
 
   useEffect(() => {
+    if (!session?.user) return;
     let alive = true;
     (async () => {
       const sid = new URLSearchParams(window.location.search).get("session_id") || "";
@@ -53,7 +63,18 @@ export default function PaymentSuccessPage() {
       await verify(sid);
     })();
     return () => { alive = false; };
-  }, [verify]);
+  }, [verify, session]);
+
+  if (isPending || !session?.user) {
+    return (
+      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-xl dark:border-stone-800 dark:bg-stone-900">
+          <Loader2 className="mx-auto h-14 w-14 animate-spin text-tomato-600 dark:text-ember-500" />
+          <h1 className="mt-5 font-display text-2xl font-extrabold">Checking your session…</h1>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">

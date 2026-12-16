@@ -84,6 +84,8 @@ export default function IncomingOrdersPage() {
                 <div className="min-w-0 flex-1">
                   <p className="font-bold">{o.productName} <span className="font-normal text-stone-400">×{o.quantity}</span></p>
                   <p className="text-sm text-stone-500">{o.customerName} · {o.customerEmail}</p>
+                  {o.deliveryDate && <p className="text-sm text-stone-500">Deliver to: {o.deliveryAddress || "—"} · {fmtDate(o.deliveryDate)}</p>}
+                  {o.message && <p className="text-sm text-stone-500">Customer note: {o.message}</p>}
                   <p className="text-xs text-stone-400">{fmtDate(o.createdAt)} · {o.paymentLabel}</p>
                 </div>
                 <p className="font-display text-lg font-extrabold">{money(o.totalAmount)}</p>

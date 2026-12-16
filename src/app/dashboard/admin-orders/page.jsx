@@ -77,7 +77,10 @@ export default function AdminOrdersPage() {
                     <td className={tdCls}>{o.vendorName}</td>
                     <td className={tdCls}>{o.quantity}</td>
                     <td className={tdCls + " font-semibold"}>{money(o.totalAmount)}</td>
-                    <td className={tdCls + " text-stone-500"}>{fmtDate(o.createdAt)}</td>
+                    <td className={tdCls + " text-stone-500"}>
+                      {fmtDate(o.createdAt)}
+                      {o.deliveryDate && <span className="block text-xs">Delivery: {fmtDate(o.deliveryDate)}{o.deliveryAddress ? ` · ${o.deliveryAddress}` : ""}</span>}
+                    </td>
                     <td className={tdCls}><StatusBadge status={o.status} /></td>
                   </tr>
                 ))}

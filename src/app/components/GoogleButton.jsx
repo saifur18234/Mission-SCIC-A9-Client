@@ -21,7 +21,7 @@ function GoogleIcon() {
 // Better Auth's default linking policy (google is not a trusted provider by
 // default and local email must be verified) refuses unsafe linking instead
 // of creating a duplicate user.
-export default function GoogleButton({ onError }) {
+export default function GoogleButton({ onError, callbackPath = "/" }) {
   const [loading, setLoading] = useState(false);
 
   const handleGoogle = async () => {
@@ -32,7 +32,7 @@ export default function GoogleButton({ onError }) {
         provider: "google",
         // Absolute frontend URL: a relative path would resolve against the
         // OAuth callback host (Express :8000), not this Next.js app.
-        callbackURL: `${window.location.origin}/dashboard`,
+        callbackURL: `${window.location.origin}${callbackPath}`,
       });
       if (error) {
         onError?.(error.message || "Google sign-in could not be started.");

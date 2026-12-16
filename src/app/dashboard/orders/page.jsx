@@ -93,6 +93,8 @@ export default function MyOrdersPage() {
               <div className="min-w-0 flex-1">
                 <p className="font-bold">{o.productName}</p>
                 <p className="text-sm text-stone-500">from {o.vendorName} · {fmtDate(o.createdAt)}</p>
+                {o.deliveryDate && <p className="text-sm text-stone-500">Deliver to: {o.deliveryAddress || "—"} · {fmtDate(o.deliveryDate)}</p>}
+                {o.message && <p className="text-sm text-stone-500">Note: {o.message}</p>}
                 <p className="text-xs text-stone-400">{o.paymentLabel || "Demo Payment"}</p>
               </div>
               <div className="text-right">

@@ -23,6 +23,12 @@ export default function SignUpPage() {
     setLoading(true);
     setError("");
     const form = e.target;
+    const password = form.password.value;
+    if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
+      setLoading(false);
+      setError("Password must be at least 8 characters and include at least one uppercase and one lowercase letter.");
+      return;
+    }
     try {
       const { error } = await authClient.signUp.email({
         name: form.name.value,
@@ -32,7 +38,7 @@ export default function SignUpPage() {
         role, // server only accepts "user" | "vendor"; "admin" is never self-assignable
       });
       if (error) { setError(error.message); return; }
-      router.replace("/dashboard");
+      router.replace("/");
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
@@ -92,7 +98,8 @@ export default function SignUpPage() {
           <div>
             <label className="mb-1.5 block text-sm font-medium" htmlFor="password">Password</label>
             <div className="relative">
-              <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={8} maxLength={128} required placeholder="At least 8 characters" className={`${inputCls} pr-12`} />
+              <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={8} maxLength={128} required placeholder="At least 8 characters" aria-describedby="passwordHint" className={`${inputCls} pr-12`} />
+              <p id="passwordHint" className="mt-1.5 text-xs text-stone-400">Use at least 8 characters, including one uppercase and one lowercase letter.</p>
               <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-tomato-600">
                 {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
