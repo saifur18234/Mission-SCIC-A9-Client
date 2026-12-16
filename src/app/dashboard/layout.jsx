@@ -1,7 +1,7 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, Suspense, useContext, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   BadgeCheck, Crown, Home, LayoutDashboard, LogOut, Menu, PackagePlus, Pizza, Settings,
   ShoppingBasket, Store, Truck, UserRound, Users, X, CreditCard, ClipboardList, ShieldCheck,
@@ -43,6 +43,39 @@ const NAV = {
 
 const ROLE_LABEL = { user: "Customer", vendor: "Vendor", admin: "Admin" };
 
+// Reactive sidebar links: active state derives from useSearchParams(),
+// so ?role=vendor <-> ?role=user navigation updates highlight immediately.
+// Wrapped in <Suspense> by the layout (Next 16 prerender requirement).
+function NavLinks({ items, pathname, premium, onNavigate }) {
+  const searchParams = useSearchParams();
+  const currentRole = searchParams.get("role");
+  return (
+    <>
+      {items.map(({ label, href, Icon }) => {
+        const [hrefPath, hrefQuery] = href.split("?");
+        const hrefRole = hrefQuery ? new URLSearchParams(hrefQuery).get("role") : null;
+        const active =
+          pathname === hrefPath &&
+          (hrefRole ? currentRole === hrefRole : hrefPath !== "/dashboard/users" || !currentRole);
+        return (
+          <Link
+            key={label + href}
+            href={href}
+            onClick={onNavigate}
+            className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${active ? "bg-gradient-to-r from-tomato-700 to-ember-500 text-white shadow-lg shadow-tomato-600/25" : "text-stone-600 hover:bg-tomato-50 hover:text-tomato-700 dark:text-stone-300 dark:hover:bg-white/5 dark:hover:text-white"}`}
+          >
+            <Icon className="h-5 w-5 shrink-0" />
+            <span className="flex-1">{label}</span>
+            {label === "Premium Status" && !premium && (
+              <span className="rounded-full bg-ember-500 px-2 py-0.5 text-[10px] font-bold text-white">Upgrade</span>
+            )}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
 export default function DashboardLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -76,7 +109,7 @@ export default function DashboardLayout({ children }) {
   if (isPending || (session?.user && !meLoaded)) {
     return (
       <div className="flex min-h-screen">
-        <div className="hidden w-64 animate-pulse bg-stone-900 lg:block" />
+        <div className="hidden w-64 animate-pulse bg-stone-200 dark:bg-stone-900 lg:block" />
         <div className="flex-1 space-y-4 p-6">
           <div className="h-10 w-56 animate-pulse rounded bg-stone-200 dark:bg-stone-800" />
           <div className="grid gap-4 sm:grid-cols-3">
@@ -103,12 +136,12 @@ export default function DashboardLayout({ children }) {
   const pageTitle = nav.find((n) => pathname === n.href.split("?")[0])?.label || "Dashboard";
 
   const sidebar = (
-    <div className="flex h-full flex-col bg-oven-950 text-stone-200">
+    <div className="flex h-full flex-col border-r border-stone-200 bg-white text-stone-700 dark:border-stone-800 dark:bg-oven-950 dark:text-stone-200">
       <Link href="/" className="flex items-center gap-2.5 px-5 py-5">
         <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-tomato-600 to-ember-500 text-white"><Pizza className="h-5 w-5" /></span>
-        <span className="font-display text-lg font-extrabold text-white">Pizza<span className="text-ember-500">Hub</span></span>
+        <span className="font-display text-lg font-extrabold text-stone-900 dark:text-white">Pizza<span className="text-tomato-600 dark:text-ember-500">Hub</span></span>
       </Link>
-      <div className="mx-4 mb-5 flex items-center gap-3 rounded-2xl bg-white/5 p-3">
+      <div className="mx-4 mb-5 flex items-center gap-3 rounded-2xl bg-stone-100 p-3 dark:bg-white/5">
         {me.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={me.image} alt="" className="h-10 w-10 rounded-full object-cover" />
@@ -116,38 +149,40 @@ export default function DashboardLayout({ children }) {
           <span className="grid h-10 w-10 place-items-center rounded-full bg-tomato-600 font-bold text-white">{(me.name || "U").charAt(0).toUpperCase()}</span>
         )}
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-white">
+          <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-stone-900 dark:text-white">
             <span className="truncate">{me.name}</span>
-            {me.role === "vendor" && me.premium && <BadgeCheck className="h-4 w-4 shrink-0 text-ember-500" />}
+            {me.role === "vendor" && me.premium && <BadgeCheck className="h-4 w-4 shrink-0 text-tomato-600 dark:text-ember-500" />}
           </p>
-          <p className="truncate text-xs text-stone-400">{me.email}</p>
-          <span className="mt-1 inline-block rounded-full bg-tomato-600/20 px-2 py-0.5 text-[11px] font-bold text-ember-500">
+          <p className="truncate text-xs text-stone-500 dark:text-stone-400">{me.email}</p>
+          <span className="mt-1 inline-block rounded-full bg-tomato-50 px-2 py-0.5 text-[11px] font-bold text-tomato-700 dark:bg-tomato-600/20 dark:text-ember-500">
             {ROLE_LABEL[me.role]}{me.role === "vendor" ? (me.premium ? " · Premium" : " · Free") : ""}
           </span>
         </div>
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
-        {nav.map(({ label, href, Icon }) => {
-          const active = href.includes("?") ? pathname === "/dashboard/users" && new URLSearchParams(window.location.search).get("role") === href.split("role=")[1] : pathname === href;
-          return (
-            <Link
-              key={label + href}
-              href={href}
-              onClick={() => setDrawer(false)}
-              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${active ? "bg-gradient-to-r from-tomato-700 to-ember-500 text-white shadow-lg shadow-tomato-600/25" : "text-stone-300 hover:bg-white/5 hover:text-white"}`}
-            >
-              <Icon className="h-5 w-5 shrink-0" />
-              <span className="flex-1">{label}</span>
-              {label === "Premium Status" && !me.premium && (
-                <span className="rounded-full bg-ember-500 px-2 py-0.5 text-[10px] font-bold text-white">Upgrade</span>
-              )}
-            </Link>
-          );
-        })}
+        <Suspense
+          fallback={
+            <>
+              {nav.map(({ label, Icon }) => (
+                <span key={label} className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-stone-600 dark:text-stone-300">
+                  <Icon className="h-5 w-5 shrink-0" />
+                  <span className="flex-1">{label}</span>
+                </span>
+              ))}
+            </>
+          }
+        >
+          <NavLinks
+            items={nav}
+            pathname={pathname}
+            premium={me.premium}
+            onNavigate={() => setDrawer(false)}
+          />
+        </Suspense>
       </nav>
-      <div className="border-t border-white/10 p-3">
-        <Link href="/" className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm hover:bg-white/5"><Home className="h-5 w-5" /> Back to shop</Link>
-        <button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-red-300 hover:bg-red-500/10">
+      <div className="border-t border-stone-200 p-3 dark:border-white/10">
+        <Link href="/" className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm hover:bg-stone-100 hover:text-stone-900 dark:hover:bg-white/5 dark:hover:text-white"><Home className="h-5 w-5" /> Back to shop</Link>
+        <button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/10">
           <LogOut className="h-5 w-5" /> Logout
         </button>
       </div>

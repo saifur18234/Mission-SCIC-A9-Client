@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { BadgeCheck, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { api } from "../../lib/api";
 import {
@@ -13,40 +14,53 @@ import { fmtDate } from "../../lib/utils";
 const ROLE_TITLES = { vendor: "All Vendors", user: "All Customers" };
 
 export default function AdminUsersPage() {
+  return (
+    <Suspense
+      fallback={<div className="h-48 animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800" />}
+    >
+      <UsersRoute />
+    </Suspense>
+  );
+}
+
+// Reads the role from the URL. Keying the inner component by role gives a
+// clean remount (fresh pagination/search state) on sidebar navigation —
+// no effects, no render-phase state adjustment, no loops.
+function UsersRoute() {
+  const searchParams = useSearchParams();
+  const roleParam = searchParams.get("role") || "";
+  const role = ["user", "vendor", "admin"].includes(roleParam) ? roleParam : "";
+  return <AdminUsersInner key={role} role={role} />;
+}
+
+// The role filter is derived directly from the URL (?role=vendor|user|admin).
+// Sidebar links, the dropdown, and the API request all read the same source,
+// so same-route query navigation updates immediately with no state syncing,
+// no mount-only effect, and no render loops.
+function AdminUsersInner({ role }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [role, setRole] = useState("");
   const [premium, setPremium] = useState("");
   const [page, setPage] = useState(1);
-
-  // Sidebar links use ?role=vendor / ?role=user
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      await Promise.resolve();
-      if (!alive) return;
-      const r = new URLSearchParams(window.location.search).get("role") || "";
-      if (["vendor", "user", "admin"].includes(r)) {
-        setRole(r);
-        setPage(1);
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const requestSeq = useRef(0);
 
   const load = useCallback(async () => {
+    const seq = ++requestSeq.current;
     try {
       const params = new URLSearchParams({ page: String(page), limit: "20" });
       if (search.trim()) params.set("search", search.trim());
       if (role) params.set("role", role);
       if (premium) params.set("premium", premium);
       const d = await api(`/api/admin/users?${params.toString()}`);
+      if (seq !== requestSeq.current) return; // stale response — a newer request won
       setData(d);
       setError("");
     } catch {
+      if (seq !== requestSeq.current) return;
       setError("Could not load users.");
     }
   }, [page, search, role, premium]);
@@ -77,8 +91,12 @@ export default function AdminUsersPage() {
         <select
           value={role}
           onChange={(e) => {
-            setRole(e.target.value);
             setPage(1);
+            const params = new URLSearchParams(searchParams.toString());
+            if (e.target.value) params.set("role", e.target.value);
+            else params.delete("role");
+            const qs = params.toString();
+            router.replace(qs ? `/dashboard/users?${qs}` : "/dashboard/users");
           }}
           className="rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-900"
         >

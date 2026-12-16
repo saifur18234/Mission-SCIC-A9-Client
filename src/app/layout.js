@@ -31,13 +31,9 @@ export default function RootLayout({ children }) {
       className={`${archivo.variable} ${inter.variable} h-full antialiased`}
     >
       <head>
-        <Script
-          id="theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: themeInit,
-          }}
-        />
+        <Script id="theme-init" strategy="beforeInteractive">
+          {themeInit}
+        </Script>
       </head>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <Shell>{children}</Shell>

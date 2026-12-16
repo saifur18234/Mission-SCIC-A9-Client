@@ -20,12 +20,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: [
-    "/dashboard",
-    "/dashboard/:path*",
-    "/add-group",
-    "/groups/:path*",
-    "/my-groups",
-    "/protected",
-  ],
+  matcher: ["/dashboard", "/dashboard/:path*"],
 };

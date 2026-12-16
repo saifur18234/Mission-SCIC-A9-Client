@@ -1,5 +1,5 @@
 {
-  "name": "a8-ts",
+  "name": "pizzahub",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,15 +9,12 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@better-auth/mongo-adapter": "^1.7.16",
     "better-auth": "^1.7.16",
     "lucide-react": "^1.84.0",
-    "mongodb": "^7.8.0",
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-hot-toast": "^2.6.1",
-    "react-icons": "^5.7.0"
+    "react-hot-toast": "^2.6.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

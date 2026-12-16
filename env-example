@@ -1,9 +1,9 @@
 # Next.js frontend environment (browser-safe values ONLY)
-# Public URL of the existing Express server — Better Auth + all APIs live there.
+# Public URL of the Express server — Better Auth + all APIs live there.
+# This is the ONLY server URL the frontend needs (auth client + proxy read it).
 NEXT_PUBLIC_SERVER_URL=http://localhost:8000
-BETTER_AUTH_URL=http://localhost:8000
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_or_live_...
-MONGODB_URI=your-real-mongodb-uri
 
-# Do NOT put these in the frontend .env anymore (moved to the server):
-# STRIPE_SECRET_KEY, IMGBB_API_KEY, GOOGLE_CLIENT_SECRET, BETTER_AUTH_SECRET
+# Do NOT put these in the frontend .env (they live in the server .env only):
+# BETTER_AUTH_SECRET, GOOGLE_CLIENT_SECRET, STRIPE_SECRET_KEY, IMGBB_API_KEY, MONGODB_URI
+# Database name (pizzahub) is configured as MONGODB_DB in the server .env.
